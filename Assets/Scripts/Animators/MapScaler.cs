@@ -8,10 +8,24 @@ public class MapScaler : MonoBehaviour
 
     private Transform mapTransform;
     private Coroutine currentCoroutine;
+    private float mouseScrollDelta = 0;
 
     private void Awake()
     {
         mapTransform = transform;
+    }
+
+    private void Update()
+    {
+        mouseScrollDelta = Input.mouseScrollDelta.y;
+        if(mouseScrollDelta > 0)
+        {
+            ScalePlus();
+        }
+        if(mouseScrollDelta < 0)
+        {
+            ScaleMinus();
+        }
     }
 
     public void ScalePlus()

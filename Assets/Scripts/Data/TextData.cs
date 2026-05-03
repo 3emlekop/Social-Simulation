@@ -1,10 +1,11 @@
-namespace Space.Data
+namespace Data
 {
     using System;
     using System.Linq;
     using Newtonsoft.Json;
     using Constants;
     using UnityEngine;
+    using Enums;
 
     [Serializable, JsonObject(MemberSerialization.OptIn)]
     public class TextData
@@ -18,18 +19,13 @@ namespace Space.Data
             {
                 foreach (var translation in translations)
                 {
-                    if (translation.Language == SceneLoader.Instance.GlobalData.Settings.language)
+                    if (translation.Language.ToLower() == SceneLoader.Instance.GlobalData.language.ToLower())
                     {
-                        return DataParser.ReplaceColorCodes(translation.Data);
+                        return DataConverter.ReplaceColorCodes(translation.Data);
                     }
                 }
                 return DefaultData;
             }
-        }
-
-        public TextData()
-        {
-            translations = new TranslationData[] { new(Languages.English) };
         }
 
         public TextData(string language)

@@ -1,13 +1,14 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(FadingAnimator))]
 public class ConfirmationPopUp : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI textField;
-    [SerializeField] private TextButton confirmButton;
-    [SerializeField] private TextButton cancelButton;
+    [SerializeField] private Button confirmButton;
+    [SerializeField] private Button cancelButton;
 
     private FadingAnimator fadingAnimator;
     private Action onConfirmAction;
@@ -27,14 +28,14 @@ public class ConfirmationPopUp : MonoBehaviour
         }
 
         fadingAnimator = GetComponent<FadingAnimator>();
-        confirmButton.OnClick.AddListener(Confirm);
-        cancelButton.OnClick.AddListener(Cancel);
+        confirmButton.onClick.AddListener(Confirm);
+        cancelButton.onClick.AddListener(Cancel);
     }
 
     private void OnDestroy()
     {
-        confirmButton.OnClick.RemoveListener(Confirm);
-        cancelButton.OnClick.RemoveListener(Cancel);
+        confirmButton.onClick.RemoveListener(Confirm);
+        cancelButton.onClick.RemoveListener(Cancel);
     }
 
     public void Confirm()

@@ -1,27 +1,27 @@
-using System;
 using System.Collections.Generic;
+using Data;
 using Entities;
-using Mechanics;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private Character[] mainCharacters;
-    [SerializeField] private Transform npcsParent;
-    [SerializeField] private Transform choresParent;
-    [SerializeField] private CharacterDetails detailsMenu;
-    [SerializeField] private TextMeshProUGUI timeScaleText;
-
-    public static GameManager Instance { get; private set; }
-
-    public IReadOnlyCollection<Character> Characters => characters.AsReadOnly(); 
-    public IReadOnlyCollection<Chore> Chores => chores.AsReadOnly(); 
-    public Character RandomCharacter => characters[UnityEngine.Random.Range(0, characters.Count)];
+    [Header("World")]
+    [SerializeField] private Map[] maps;
+    [SerializeField] private Transform charactersParent;
+    [SerializeField] private Character characterPrefab;
+    [Header("UI")]
+    [SerializeField] private CharacterDetails characterDetails;
+    [SerializeField] private TextMeshProUGUI timeScaleLabel;
 
     private List<Character> characters = new();
-    private List<Chore> chores = new();
 
+    public static GameManager Instance { get; private set; }
+    public IReadOnlyCollection<Character> Characters => characters.AsReadOnly();
+    public Map CurrentMap => maps[SceneLoader.Instance.GlobalData.currentMap];
+    public CharacterDetails CharacterDetails => characterDetails;
+    public UnityEvent OnTick { get; private set; } = new();
 
     private void Awake()
     {
@@ -34,57 +34,34 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
         }
 
-        foreach(Transform child in npcsParent)
-        {
-            if(child.TryGetComponent(out Character character))
-            {
-                characters.Add(character);
-            }
-        }
-
-        foreach(Transform child in choresParent)
-        {
-            if(child.TryGetComponent(out Chore character))
-            {
-                chores.Add(character);
-            }
-        }
-
-        InitMainCharacters();
-        Timer.Create(transform, UpdateCharacters, 1, true);
+        InitializeCharacters();
+        Timer.Create(transform, OnTick.Invoke, 1, true);
     }
 
-    private void InitMainCharacters()
+    private void InitializeCharacters()
     {
-        foreach (var character in mainCharacters)
+        foreach (var data in SceneLoader.Instance.GlobalData.charactersData)
         {
-            character.Interface.OnClick.AddListener(() =>
-            {
-                detailsMenu.Open();
-                detailsMenu.Apply(character.Data);
-            });
+            CreateCharacter(data);
         }
+    }
+
+    public void CreateCharacter(CharacterData data)
+    {
+        Character newCharacter = Instantiate(characterPrefab, charactersParent);
+        characters.Add(newCharacter);
+        newCharacter.Init(data);
     }
 
     public void SlowerTime()
     {
         Time.timeScale = Mathf.Clamp(Time.timeScale - 1f, 0, 5);
-        timeScaleText.text = Time.timeScale.ToString() + 'x';
+        timeScaleLabel.text = Time.timeScale.ToString() + 'x';
     }
 
     public void FasterTime()
     {
         Time.timeScale = Mathf.Clamp(Time.timeScale + 1f, 0, 5);
-        timeScaleText.text = Time.timeScale.ToString() + 'x';
-    }
-
-    private void UpdateCharacters()
-    {
-        foreach (var character in Characters)
-        {
-            character.DecreaseStats();
-            character.UpdateInterfaces();
-            character.UpdateTasks();
-        }
+        timeScaleLabel.text = Time.timeScale.ToString() + 'x';
     }
 }

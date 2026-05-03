@@ -23,12 +23,12 @@ public class LogConsole : MonoBehaviour
 
     public void AddSystemLine(string line)
     {
-        AddLine($"<color={ConsoleColors.SystemMsg}>{line}</color>");
+        AddLine($"<color={Colors.System}>{line}</color>");
     }
 
     public void AddCharacterLine(string characterName, string line)
     {
-        AddLine($"<color={ConsoleColors.CharacterName}>{characterName}:</color> {line}");
+        AddLine($"<color={Colors.Name}>{characterName}:</color> {line}");
     }
 
     public static void AddLine(string line)

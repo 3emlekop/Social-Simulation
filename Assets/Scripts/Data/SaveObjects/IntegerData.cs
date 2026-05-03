@@ -1,4 +1,4 @@
-namespace Space.Data
+namespace Data
 {
     using System;
     using Newtonsoft.Json;
